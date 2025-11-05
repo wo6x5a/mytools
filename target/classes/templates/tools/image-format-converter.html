@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图片格式转换 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <style>
+        .tool-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        
+        .upload-area.dragover {
+            border-color: #0d6efd;
+            background-color: #e7f3ff;
+        }
+        
+        .preview-container {
+            max-height: 400px;
+            overflow: hidden;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+        }
+        
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+        
+        .format-option {
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .format-option:hover {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        
+        .format-option.selected {
+            border-color: #0d6efd;
+            background-color: #e7f3ff;
+        }
+        
+        .format-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .image-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .progress-container {
+            display: none;
+        }
+        
+        .comparison-container {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}" th:with="currentCategory='IMAGE_PROCESSING', currentTool='image-format-converter'"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item"><a href="/tools/category/IMAGE_PROCESSING">图片处理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">图片格式转换</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="container mt-4 tool-container">
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- 工具标题 -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="icon-box bg-primary bg-gradient text-white rounded-circle p-3 me-3">
+                        <i class="bi bi-arrow-repeat fs-4"></i>
+                    </div>
+                    <div>
+                        <h1 class="h3 mb-1">图片格式转换</h1>
+                        <p class="text-muted mb-0">支持JPG、PNG、GIF、WebP、BMP等多种格式之间的相互转换</p>
+                    </div>
+                </div>
+
+                <!-- 上传区域 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-cloud-upload me-2"></i>上传图片</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-area" id="uploadArea">
+                            <i class="bi bi-cloud-upload display-4 text-muted mb-3"></i>
+                            <h5>点击或拖拽图片到此处</h5>
+                            <p class="text-muted mb-3">支持 JPG、PNG、GIF、WebP、BMP 格式</p>
+                            <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('imageInput').click()">
+                                <i class="bi bi-folder2-open me-2"></i>选择文件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 格式选择 -->
+                <div class="card mb-4" id="formatSelectionCard" style="display: none;">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-gear me-2"></i>选择输出格式</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="format-options">
+                            <div class="format-option" data-format="jpeg">
+                                <div class="format-icon text-danger">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+                                <div class="fw-bold">JPEG</div>
+                                <small class="text-muted">有损压缩</small>
+                            </div>
+                            <div class="format-option" data-format="png">
+                                <div class="format-icon text-success">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+                                <div class="fw-bold">PNG</div>
+                                <small class="text-muted">无损压缩</small>
+                            </div>
+                            <div class="format-option" data-format="gif">
+                                <div class="format-icon text-warning">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+                                <div class="fw-bold">GIF</div>
+                                <small class="text-muted">动画支持</small>
+                            </div>
+                            <div class="format-option" data-format="webp">
+                                <div class="format-icon text-info">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+                                <div class="fw-bold">WebP</div>
+                                <small class="text-muted">现代格式</small>
+                            </div>
+                            <div class="format-option" data-format="bmp">
+                                <div class="format-icon text-secondary">
+                                    <i class="bi bi-file-earmark-image"></i>
+                                </div>
+                                <div class="fw-bold">BMP</div>
+                                <small class="text-muted">位图格式</small>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3 text-center">
+                            <button type="button" class="btn btn-success btn-lg" id="convertBtn" disabled>
+                                <i class="bi bi-arrow-repeat me-2"></i>开始转换
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 进度条 -->
+                <div class="card mb-4 progress-container" id="progressContainer">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center">
+                            <div class="spinner-border text-primary me-3" role="status">
+                                <span class="visually-hidden">转换中...</span>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">正在转换图片格式...</h6>
+                                <p class="text-muted mb-0">请稍候，转换过程中请勿关闭页面</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结果对比 -->
+                <div class="card mb-4 comparison-container" id="comparisonContainer">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-eye me-2"></i>转换结果</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-center mb-3">原始图片</h6>
+                                <div class="preview-container mb-3" id="originalPreview">
+                                    <!-- 原始图片预览 -->
+                                </div>
+                                <div class="image-info">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <small class="text-muted">格式</small>
+                                            <div id="originalFormat" class="fw-bold">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted">大小</small>
+                                            <div id="originalSize" class="fw-bold">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted">尺寸</small>
+                                            <div id="originalDimensions" class="fw-bold">-</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-center mb-3">转换后图片</h6>
+                                <div class="preview-container mb-3" id="convertedPreview">
+                                    <!-- 转换后图片预览 -->
+                                </div>
+                                <div class="image-info">
+                                    <div class="row text-center">
+                                        <div class="col-4">
+                                            <small class="text-muted">格式</small>
+                                            <div id="convertedFormat" class="fw-bold">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted">大小</small>
+                                            <div id="convertedSize" class="fw-bold">-</div>
+                                        </div>
+                                        <div class="col-4">
+                                            <small class="text-muted">变化</small>
+                                            <div id="sizeChange" class="fw-bold">-</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <button type="button" class="btn btn-primary me-2" id="downloadBtn">
+                                <i class="bi bi-download me-2"></i>下载转换后图片
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" id="resetBtn">
+                                <i class="bi bi-arrow-clockwise me-2"></i>重新转换
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 使用说明 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>使用说明</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <h6>支持格式</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>JPEG/JPG</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>PNG</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>GIF</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>WebP</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>BMP</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>格式特点</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>JPEG:</strong> 有损压缩，适合照片</li>
+                                    <li><strong>PNG:</strong> 无损压缩，支持透明</li>
+                                    <li><strong>GIF:</strong> 支持动画，256色</li>
+                                    <li><strong>WebP:</strong> 现代格式，体积小</li>
+                                    <li><strong>BMP:</strong> 无压缩，体积大</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>使用建议</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-lightbulb text-warning me-2"></i>照片建议用JPEG</li>
+                                    <li><i class="bi bi-lightbulb text-warning me-2"></i>图标建议用PNG</li>
+                                    <li><i class="bi bi-lightbulb text-warning me-2"></i>动画建议用GIF</li>
+                                    <li><i class="bi bi-lightbulb text-warning me-2"></i>网页建议用WebP</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-3">
+                                <h6>注意事项</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-exclamation-triangle text-warning me-2"></i>转换可能有质量损失</li>
+                                    <li><i class="bi bi-exclamation-triangle text-warning me-2"></i>文件大小会发生变化</li>
+                                    <li><i class="bi bi-exclamation-triangle text-warning me-2"></i>透明度可能丢失</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-light">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-light">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-light">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-light">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/image-format-converter.js"></script>
+    <script>
+        // HTML页面中的脚本主要用于处理页面特定的交互
+        // 主要的图片转换逻辑在image-format-converter.js中
+    </script>
+</body>
+</html>

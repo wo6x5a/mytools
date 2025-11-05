@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件压缩工具 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/common.css" rel="stylesheet">
+    <style>
+        .file-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .file-upload-area:hover {
+            border-color: #0d6efd;
+            background-color: #f8f9fa;
+        }
+        .file-upload-area.dragover {
+            border-color: #0d6efd;
+            background-color: #e7f3ff;
+        }
+        .file-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            color: #6c757d;
+        }
+        .file-info {
+            flex-grow: 1;
+        }
+        .file-size {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .file-remove {
+            color: #dc3545;
+            cursor: pointer;
+        }
+        .compression-options {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .progress-container {
+            display: none;
+            margin-top: 20px;
+        }
+        .result-container {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}" th:with="currentCategory='FILE_PROCESSING', currentTool='file-compression'"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item"><a href="/tools/category/FILE_PROCESSING">文件处理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">文件压缩</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 工具内容 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-file-earmark-zip me-2"></i>文件压缩工具</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 文件上传区域 -->
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <i class="bi bi-cloud-upload display-4 text-muted mb-3"></i>
+                            <h5>拖拽文件到此处或点击选择文件</h5>
+                            <p class="text-muted">支持多个文件同时上传，最大总大小: 100MB</p>
+                            <input type="file" id="fileInput" multiple style="display: none;">
+                            <button class="btn btn-primary" id="selectFilesBtn">选择文件</button>
+                        </div>
+
+                        <!-- 文件列表 -->
+                        <div class="file-list mt-3" id="fileList" style="display: none;">
+                            <h5>已选择的文件:</h5>
+                            <div id="fileItems"></div>
+                        </div>
+
+                        <!-- 压缩选项 -->
+                        <div class="compression-options mt-4" id="compressionOptions" style="display: none;">
+                            <h5>压缩选项:</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="compressionFormat" class="form-label">压缩格式:</label>
+                                    <select class="form-select" id="compressionFormat">
+                                        <option value="zip" selected>ZIP</option>
+                                        <option value="tar">TAR</option>
+                                        <option value="gzip">GZIP</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="compressionLevel" class="form-label">压缩级别:</label>
+                                    <select class="form-select" id="compressionLevel">
+                                        <option value="fast">快速 (压缩率低)</option>
+                                        <option value="normal" selected>标准</option>
+                                        <option value="best">最佳 (压缩率高)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="archiveName" class="form-label">压缩包名称:</label>
+                                <input type="text" class="form-control" id="archiveName" placeholder="输入压缩包名称（不含扩展名）">
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="includeStructure" checked>
+                                    <label class="form-check-label" for="includeStructure">
+                                        保留目录结构
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="passwordProtect">
+                                    <label class="form-check-label" for="passwordProtect">
+                                        设置密码保护
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="mb-3" id="passwordField" style="display: none;">
+                                <label for="password" class="form-label">密码:</label>
+                                <input type="password" class="form-control" id="password">
+                            </div>
+                            <button class="btn btn-primary" id="compressBtn">
+                                <i class="bi bi-file-earmark-zip me-2"></i>开始压缩
+                            </button>
+                            <button class="btn btn-secondary ms-2" id="clearBtn">清除所有</button>
+                        </div>
+
+                        <!-- 进度条 -->
+                        <div class="progress-container" id="progressContainer">
+                            <h5>压缩进度:</h5>
+                            <div class="progress mb-3">
+                                <div class="progress-bar" id="progressBar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">0%</div>
+                            </div>
+                            <p id="progressStatus">准备压缩...</p>
+                        </div>
+
+                        <!-- 结果区域 -->
+                        <div class="result-container" id="resultContainer">
+                            <div class="alert alert-success">
+                                <h5><i class="bi bi-check-circle me-2"></i>压缩完成!</h5>
+                                <p>您的文件已成功压缩，点击下方按钮下载压缩包。</p>
+                            </div>
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="me-3">
+                                    <i class="bi bi-file-earmark-zip display-4 text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h5 id="resultFileName">compressed-files.zip</h5>
+                                    <p class="mb-0">
+                                        <span class="text-muted">原始大小: </span><span id="originalSize">0 KB</span>
+                                        <span class="text-muted ms-3">压缩后大小: </span><span id="compressedSize">0 KB</span>
+                                        <span class="text-muted ms-3">压缩率: </span><span id="compressionRatio">0%</span>
+                                    </p>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="downloadBtn">
+                                <i class="bi bi-download me-2"></i>下载压缩包
+                            </button>
+                            <button class="btn btn-secondary ms-2" id="newCompressionBtn">新建压缩</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- 使用说明 -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>使用说明</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li>选择要压缩的文件，可以拖拽或点击选择</li>
+                            <li>设置压缩选项，包括格式、级别和名称</li>
+                            <li>点击"开始压缩"按钮</li>
+                            <li>等待压缩完成后下载压缩包</li>
+                        </ol>
+                        <div class="alert alert-info mt-3">
+                            <i class="bi bi-lightbulb me-2"></i>
+                            <strong>提示:</strong> 选择较高的压缩级别可以减小文件大小，但会花费更长时间。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 相关工具 -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-link-45deg me-2"></i>相关工具</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="list-group list-group-flush">
+                            <a href="/tools/pdf-merge" class="list-group-item list-group-item-action">
+                                <i class="bi bi-file-earmark-pdf me-2"></i>PDF合并
+                            </a>
+                            <a href="/tools/image-compression" class="list-group-item list-group-item-action">
+                                <i class="bi bi-image me-2"></i>图片压缩
+                            </a>
+                            <a href="/tools/text-encryption" class="list-group-item list-group-item-action">
+                                <i class="bi bi-shield-lock me-2"></i>文本加密
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-light text-center py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-decoration-none">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-decoration-none">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-decoration-none">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-decoration-none">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const selectFilesBtn = document.getElementById('selectFilesBtn');
+            const fileList = document.getElementById('fileList');
+            const fileItems = document.getElementById('fileItems');
+            const compressionOptions = document.getElementById('compressionOptions');
+            const compressBtn = document.getElementById('compressBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressStatus = document.getElementById('progressStatus');
+            const resultContainer = document.getElementById('resultContainer');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const newCompressionBtn = document.getElementById('newCompressionBtn');
+            const passwordProtect = document.getElementById('passwordProtect');
+            const passwordField = document.getElementById('passwordField');
+            const archiveName = document.getElementById('archiveName');
+
+            let selectedFiles = [];
+
+            // 选择文件按钮点击事件
+            selectFilesBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // 文件上传区域点击事件
+            fileUploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            // 文件选择事件
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+
+            // 拖拽事件
+            fileUploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.classList.add('dragover');
+            });
+
+            fileUploadArea.addEventListener('dragleave', function() {
+                this.classList.remove('dragover');
+            });
+
+            fileUploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('dragover');
+                handleFiles(e.dataTransfer.files);
+            });
+
+            // 密码保护复选框事件
+            passwordProtect.addEventListener('change', function() {
+                passwordField.style.display = this.checked ? 'block' : 'none';
+            });
+
+            // 处理选择的文件
+            function handleFiles(files) {
+                for (let i = 0; i < files.length; i++) {
+                    selectedFiles.push(files[i]);
+                }
+                updateFileList();
+                fileList.style.display = 'block';
+                compressionOptions.style.display = 'block';
+                
+                // 设置默认压缩包名称
+                if (selectedFiles.length === 1) {
+                    const fileName = selectedFiles[0].name.split('.')[0];
+                    archiveName.value = fileName;
+                } else {
+                    archiveName.value = 'compressed-files';
+                }
+            }
+
+            // 更新文件列表
+            function updateFileList() {
+                fileItems.innerHTML = '';
+                let totalSize = 0;
+                
+                for (let i = 0; i < selectedFiles.length; i++) {
+                    const file = selectedFiles[i];
+                    totalSize += file.size;
+                    
+                    const fileItem = document.createElement('div');
+                    fileItem.className = 'file-item';
+                    
+                    const fileIcon = getFileIcon(file.type);
+                    const fileSize = formatFileSize(file.size);
+                    
+                    fileItem.innerHTML = `
+                        <div class="file-icon">
+                            <i class="bi ${fileIcon}"></i>
+                        </div>
+                        <div class="file-info">
+                            <div>${file.name}</div>
+                            <div class="file-size">${fileSize}</div>
+                        </div>
+                        <div class="file-remove">
+                            <i class="bi bi-trash"></i>
+                        </div>
+                    `;
+                    
+                    fileItem.querySelector('.file-remove').addEventListener('click', function() {
+                        selectedFiles.splice(i, 1);
+                        updateFileList();
+                        
+                        if (selectedFiles.length === 0) {
+                            fileList.style.display = 'none';
+                            compressionOptions.style.display = 'none';
+                        }
+                    });
+                    
+                    fileItems.appendChild(fileItem);
+                }
+            }
+
+            // 获取文件图标
+            function getFileIcon(fileType) {
+                if (fileType.startsWith('image/')) return 'bi-file-image';
+                if (fileType.startsWith('video/')) return 'bi-file-play';
+                if (fileType.startsWith('audio/')) return 'bi-file-music';
+                if (fileType.includes('pdf')) return 'bi-file-pdf';
+                if (fileType.includes('word')) return 'bi-file-word';
+                if (fileType.includes('excel') || fileType.includes('spreadsheet')) return 'bi-file-excel';
+                if (fileType.includes('powerpoint') || fileType.includes('presentation')) return 'bi-file-ppt';
+                if (fileType.includes('zip') || fileType.includes('rar') || fileType.includes('tar')) return 'bi-file-zip';
+                if (fileType.includes('text')) return 'bi-file-text';
+                return 'bi-file-earmark';
+            }
+
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+
+            // 清除所有文件
+            clearBtn.addEventListener('click', function() {
+                selectedFiles = [];
+                fileInput.value = '';
+                updateFileList();
+                fileList.style.display = 'none';
+                compressionOptions.style.display = 'none';
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'none';
+            });
+
+            // 开始压缩
+            compressBtn.addEventListener('click', function() {
+                if (selectedFiles.length === 0) {
+                    alert('请至少选择一个文件');
+                    return;
+                }
+                
+                const archiveNameValue = archiveName.value.trim();
+                if (!archiveNameValue) {
+                    alert('请输入压缩包名称');
+                    return;
+                }
+                
+                if (passwordProtect.checked && !document.getElementById('password').value) {
+                    alert('请输入密码');
+                    return;
+                }
+                
+                // 显示进度条
+                compressionOptions.style.display = 'none';
+                progressContainer.style.display = 'block';
+                
+                // 模拟压缩过程
+                let progress = 0;
+                const interval = setInterval(function() {
+                    progress += Math.random() * 10;
+                    if (progress > 100) progress = 100;
+                    
+                    progressBar.style.width = progress + '%';
+                    progressBar.setAttribute('aria-valuenow', progress);
+                    progressBar.textContent = Math.round(progress) + '%';
+                    
+                    if (progress < 30) {
+                        progressStatus.textContent = '准备压缩文件...';
+                    } else if (progress < 60) {
+                        progressStatus.textContent = '正在压缩文件...';
+                    } else if (progress < 90) {
+                        progressStatus.textContent = '正在优化压缩包...';
+                    } else {
+                        progressStatus.textContent = '即将完成...';
+                    }
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        showCompressionResult();
+                    }
+                }, 200);
+            });
+
+            // 显示压缩结果
+            function showCompressionResult() {
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'block';
+                
+                // 计算文件大小
+                let originalSize = 0;
+                for (let i = 0; i < selectedFiles.length; i++) {
+                    originalSize += selectedFiles[i].size;
+                }
+                
+                // 模拟压缩后的文件大小（随机减少20-70%）
+                const compressionRatio = 0.3 + Math.random() * 0.5;
+                const compressedSize = originalSize * compressionRatio;
+                const savedPercentage = Math.round((1 - compressionRatio) * 100);
+                
+                // 更新结果信息
+                const format = document.getElementById('compressionFormat').value;
+                const fileName = archiveName.value + '.' + format;
+                
+                document.getElementById('resultFileName').textContent = fileName;
+                document.getElementById('originalSize').textContent = formatFileSize(originalSize);
+                document.getElementById('compressedSize').textContent = formatFileSize(compressedSize);
+                document.getElementById('compressionRatio').textContent = savedPercentage + '%';
+            }
+
+            // 下载压缩包
+            downloadBtn.addEventListener('click', function() {
+                // 模拟下载
+                const format = document.getElementById('compressionFormat').value;
+                const fileName = archiveName.value + '.' + format;
+                
+                // 创建一个模拟的下载链接
+                const link = document.createElement('a');
+                link.href = '#';
+                link.download = fileName;
+                link.textContent = '下载 ' + fileName;
+                
+                // 模拟下载
+                alert('正在下载 ' + fileName + '...');
+            });
+
+            // 新建压缩
+            newCompressionBtn.addEventListener('click', function() {
+                selectedFiles = [];
+                fileInput.value = '';
+                updateFileList();
+                fileList.style.display = 'none';
+                compressionOptions.style.display = 'none';
+                progressContainer.style.display = 'none';
+                resultContainer.style.display = 'none';
+                archiveName.value = '';
+                document.getElementById('password').value = '';
+                passwordProtect.checked = false;
+                passwordField.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>

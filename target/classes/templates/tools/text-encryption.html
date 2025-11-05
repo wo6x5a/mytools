@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文本加密工具 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="/css/common.css" rel="stylesheet">
+    <style>
+        .text-area-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .text-area-label {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-weight: 500;
+            color: #495057;
+            z-index: 1;
+            background-color: white;
+            padding: 0 5px;
+        }
+        .text-area {
+            width: 100%;
+            min-height: 200px;
+            padding: 35px 15px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            resize: vertical;
+        }
+        .text-area:focus {
+            border-color: #86b7fe;
+            outline: 0;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        .options-panel {
+            background-color: #f8f9fa;
+            border-radius: 0.375rem;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .algorithm-card {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .algorithm-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .algorithm-card.selected {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 0.375rem;
+            padding: 15px;
+            min-height: 100px;
+            word-break: break-all;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            position: relative;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .result-container:hover .copy-btn {
+            opacity: 1;
+        }
+        .password-strength {
+            height: 5px;
+            border-radius: 5px;
+            margin-top: 5px;
+            transition: all 0.3s;
+        }
+        .strength-weak { background-color: #dc3545; width: 33%; }
+        .strength-medium { background-color: #ffc107; width: 66%; }
+        .strength-strong { background-color: #198754; width: 100%; }
+        .tab-content {
+            padding-top: 20px;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: 600;
+        }
+        .file-upload-area {
+            border: 2px dashed #ced4da;
+            border-radius: 0.375rem;
+            padding: 40px;
+            text-align: center;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .file-upload-area:hover, .file-upload-area.dragover {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        .file-info {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 0.375rem;
+            display: none;
+        }
+        .history-item {
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            cursor: pointer;
+        }
+        .history-item:hover {
+            background-color: #f8f9fa;
+        }
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        .history-time {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}" th:with="currentCategory='TEXT_PROCESSING', currentTool='text-encryption'"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item"><a href="/tools/category/TEXT_PROCESSING">文本处理</a></li>
+                <li class="breadcrumb-item active" aria-current="page">文本加密</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 工具内容 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="mb-0"><i class="bi bi-shield-lock me-2"></i>文本加密工具</h4>
+                    </div>
+                    <div class="card-body">
+                        <!-- 标签页 -->
+                        <ul class="nav nav-tabs" id="encryptionTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab">文本加密</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="file-tab" data-bs-toggle="tab" data-bs-target="#file" type="button" role="tab">文件加密</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">历史记录</button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content" id="encryptionTabsContent">
+                            <!-- 文本加密标签页 -->
+                            <div class="tab-pane fade show active" id="text" role="tabpanel">
+                                <!-- 加密算法选择 -->
+                                <div class="options-panel">
+                                    <h5 class="mb-3">选择加密算法</h5>
+                                    <div class="row">
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card algorithm-card selected" data-algorithm="AES">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-lock display-4 text-primary mb-2"></i>
+                                                    <h6>AES</h6>
+                                                    <p class="small text-muted">高级加密标准</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card algorithm-card" data-algorithm="DES">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-shield-check display-4 text-primary mb-2"></i>
+                                                    <h6>DES</h6>
+                                                    <p class="small text-muted">数据加密标准</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card algorithm-card" data-algorithm="RSA">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-key display-4 text-primary mb-2"></i>
+                                                    <h6>RSA</h6>
+                                                    <p class="small text-muted">非对称加密</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 mb-3">
+                                            <div class="card algorithm-card" data-algorithm="Base64">
+                                                <div class="card-body text-center">
+                                                    <i class="bi bi-file-earmark-code display-4 text-primary mb-2"></i>
+                                                    <h6>Base64</h6>
+                                                    <p class="small text-muted">编码转换</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 密码输入 -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <label for="encryptionKey" class="form-label">加密密钥</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" id="encryptionKey" placeholder="请输入加密密钥">
+                                            <button class="btn btn-outline-secondary" type="button" id="togglePassword">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="password-strength" id="passwordStrength"></div>
+                                        <div class="form-text">密钥强度越高，安全性越好。建议使用包含大小写字母、数字和特殊字符的组合。</div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="keyLength" class="form-label">密钥长度</label>
+                                        <select class="form-select" id="keyLength">
+                                            <option value="128">128 位</option>
+                                            <option value="192">192 位</option>
+                                            <option value="256" selected>256 位</option>
+                                        </select>
+                                        <div class="form-text">更长的密钥提供更高的安全性，但可能会影响性能。</div>
+                                    </div>
+                                </div>
+
+                                <!-- 文本输入和输出 -->
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="text-area-container">
+                                            <label class="text-area-label">原始文本</label>
+                                            <textarea class="text-area" id="inputText" placeholder="请输入需要加密的文本..."></textarea>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <button class="btn btn-outline-secondary" id="clearInputBtn">
+                                                <i class="bi bi-trash"></i> 清空
+                                            </button>
+                                            <button class="btn btn-outline-secondary" id="loadExampleBtn">
+                                                <i class="bi bi-file-earmark-text"></i> 示例文本
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="text-area-container">
+                                            <label class="text-area-label">加密结果</label>
+                                            <div class="result-container" id="outputText">
+                                                加密结果将显示在这里...
+                                                <button class="btn btn-sm btn-primary copy-btn" id="copyResultBtn">
+                                                    <i class="bi bi-clipboard"></i> 复制
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex justify-content-between">
+                                            <button class="btn btn-outline-secondary" id="downloadResultBtn">
+                                                <i class="bi bi-download"></i> 下载
+                                            </button>
+                                            <button class="btn btn-outline-secondary" id="clearResultBtn">
+                                                <i class="bi bi-trash"></i> 清空
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 操作按钮 -->
+                                <div class="row mt-4">
+                                    <div class="col-md-12 text-center">
+                                        <button class="btn btn-primary btn-lg me-2" id="encryptBtn">
+                                            <i class="bi bi-lock"></i> 加密
+                                        </button>
+                                        <button class="btn btn-secondary btn-lg me-2" id="decryptBtn">
+                                            <i class="bi bi-unlock"></i> 解密
+                                        </button>
+                                        <button class="btn btn-outline-secondary btn-lg" id="swapBtn">
+                                            <i class="bi bi-arrow-left-right"></i> 交换
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 文件加密标签页 -->
+                            <div class="tab-pane fade" id="file" role="tabpanel">
+                                <div class="file-upload-area" id="fileUploadArea">
+                                    <i class="bi bi-cloud-upload display-1 text-muted mb-3"></i>
+                                    <h5>拖拽文件到此处或点击选择</h5>
+                                    <p class="text-muted">支持各种文件类型的加密和解密</p>
+                                    <input type="file" id="fileInput" style="display: none;">
+                                    <button class="btn btn-outline-primary" id="selectFileBtn">选择文件</button>
+                                </div>
+
+                                <div class="file-info" id="fileInfo">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 id="fileName">文件名</h6>
+                                            <p class="mb-0 text-muted" id="fileSize">文件大小</p>
+                                        </div>
+                                        <button class="btn btn-sm btn-outline-danger" id="removeFileBtn">
+                                            <i class="bi bi-x-circle"></i> 移除
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 文件加密选项 -->
+                                <div class="options-panel mt-4" id="fileOptionsPanel" style="display: none;">
+                                    <h5 class="mb-3">加密选项</h5>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <label for="fileEncryptionKey" class="form-label">加密密钥</label>
+                                            <div class="input-group">
+                                                <input type="password" class="form-control" id="fileEncryptionKey" placeholder="请输入加密密钥">
+                                                <button class="btn btn-outline-secondary" type="button" id="toggleFilePassword">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label for="fileAlgorithm" class="form-label">加密算法</label>
+                                            <select class="form-select" id="fileAlgorithm">
+                                                <option value="AES" selected>AES</option>
+                                                <option value="DES">DES</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row mt-3">
+                                        <div class="col-md-12">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" id="deleteOriginal" checked>
+                                                <label class="form-check-label" for="deleteOriginal">
+                                                    加密完成后删除原文件（注意：此操作不可逆）
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 文件操作按钮 -->
+                                <div class="row mt-4" id="fileActionButtons" style="display: none;">
+                                    <div class="col-md-12 text-center">
+                                        <button class="btn btn-primary btn-lg me-2" id="encryptFileBtn">
+                                            <i class="bi bi-lock"></i> 加密文件
+                                        </button>
+                                        <button class="btn btn-secondary btn-lg" id="decryptFileBtn">
+                                            <i class="bi bi-unlock"></i> 解密文件
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- 文件处理进度 -->
+                                <div class="mt-4" id="fileProgress" style="display: none;">
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar" style="width: 0%" id="progressBar"></div>
+                                    </div>
+                                    <div class="text-center mt-2" id="progressText">处理中...</div>
+                                </div>
+                            </div>
+
+                            <!-- 历史记录标签页 -->
+                            <div class="tab-pane fade" id="history" role="tabpanel">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0">加密历史记录</h5>
+                                        <button class="btn btn-sm btn-outline-danger" id="clearHistoryBtn">
+                                            <i class="bi bi-trash"></i> 清空历史
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="historyList">
+                                            <p class="text-muted text-center py-4">暂无历史记录</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 使用说明 -->
+        <div class="row mt-4">
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>使用说明</h5>
+                    </div>
+                    <div class="card-body">
+                        <ol>
+                            <li>选择加密算法（推荐使用AES）</li>
+                            <li>输入加密密钥（请妥善保管）</li>
+                            <li>在文本框中输入需要加密的内容</li>
+                            <li>点击"加密"按钮进行加密</li>
+                            <li>使用"解密"按钮可以将加密内容还原</li>
+                            <li>点击"复制"或"下载"按钮保存结果</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-shield-exclamation me-2"></i>安全提示</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul>
+                            <li>请妥善保管您的加密密钥，丢失密钥将无法恢复数据</li>
+                            <li>建议使用强密码作为加密密钥，包含大小写字母、数字和特殊字符</li>
+                            <li>不要在不安全的网络环境下传输加密密钥</li>
+                            <li>定期更换重要数据的加密密钥</li>
+                            <li>对于敏感数据，建议使用AES-256加密算法</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 相关工具 -->
+        <div class="row mt-4">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-link-45deg me-2"></i>相关工具</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-file-earmark-text display-4 text-primary mb-3"></i>
+                                        <h6>文本格式化</h6>
+                                        <p class="small text-muted">文本格式化和美化工具</p>
+                                        <a href="/tools/text-format" class="btn btn-sm btn-outline-primary">使用工具</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-file-earmark-code display-4 text-primary mb-3"></i>
+                                        <h6>Base64编解码</h6>
+                                        <p class="small text-muted">Base64编码和解码工具</p>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">使用工具</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-link-45deg display-4 text-primary mb-3"></i>
+                                        <h6>URL编解码</h6>
+                                        <p class="small text-muted">URL编码和解码工具</p>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">使用工具</a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-file-earmark-pdf display-4 text-primary mb-3"></i>
+                                        <h6>PDF合并</h6>
+                                        <p class="small text-muted">多个PDF文件合并工具</p>
+                                        <a href="/tools/pdf-merge" class="btn btn-sm btn-outline-primary">使用工具</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-light text-center py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-decoration-none">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-decoration-none">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-decoration-none">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-decoration-none">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const inputText = document.getElementById('inputText');
+            const outputText = document.getElementById('outputText');
+            const encryptionKey = document.getElementById('encryptionKey');
+            const keyLength = document.getElementById('keyLength');
+            const encryptBtn = document.getElementById('encryptBtn');
+            const decryptBtn = document.getElementById('decryptBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            const clearInputBtn = document.getElementById('clearInputBtn');
+            const clearResultBtn = document.getElementById('clearResultBtn');
+            const loadExampleBtn = document.getElementById('loadExampleBtn');
+            const copyResultBtn = document.getElementById('copyResultBtn');
+            const downloadResultBtn = document.getElementById('downloadResultBtn');
+            const togglePassword = document.getElementById('togglePassword');
+            const passwordStrength = document.getElementById('passwordStrength');
+            const algorithmCards = document.querySelectorAll('.algorithm-card');
+            
+            // 文件加密相关元素
+            const fileUploadArea = document.getElementById('fileUploadArea');
+            const fileInput = document.getElementById('fileInput');
+            const selectFileBtn = document.getElementById('selectFileBtn');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const removeFileBtn = document.getElementById('removeFileBtn');
+            const fileOptionsPanel = document.getElementById('fileOptionsPanel');
+            const fileEncryptionKey = document.getElementById('fileEncryptionKey');
+            const fileAlgorithm = document.getElementById('fileAlgorithm');
+            const deleteOriginal = document.getElementById('deleteOriginal');
+            const fileActionButtons = document.getElementById('fileActionButtons');
+            const encryptFileBtn = document.getElementById('encryptFileBtn');
+            const decryptFileBtn = document.getElementById('decryptFileBtn');
+            const fileProgress = document.getElementById('fileProgress');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const toggleFilePassword = document.getElementById('toggleFilePassword');
+            
+            // 历史记录相关元素
+            const historyList = document.getElementById('historyList');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            
+            // 当前选中的加密算法
+            let selectedAlgorithm = 'AES';
+            
+            // 加密历史记录
+            let encryptionHistory = JSON.parse(localStorage.getItem('encryptionHistory') || '[]');
+            
+            // 当前选择的文件
+            let currentFile = null;
+            
+            // 初始化
+            init();
+            
+            function init() {
+                // 加载历史记录
+                loadHistory();
+                
+                // 绑定事件
+                bindEvents();
+            }
+            
+            function bindEvents() {
+                // 文本加密相关事件
+                encryptBtn.addEventListener('click', encryptText);
+                decryptBtn.addEventListener('click', decryptText);
+                swapBtn.addEventListener('click', swapText);
+                clearInputBtn.addEventListener('click', clearInput);
+                clearResultBtn.addEventListener('click', clearResult);
+                loadExampleBtn.addEventListener('click', loadExample);
+                copyResultBtn.addEventListener('click', copyResult);
+                downloadResultBtn.addEventListener('click', downloadResult);
+                togglePassword.addEventListener('click', togglePasswordVisibility);
+                encryptionKey.addEventListener('input', updatePasswordStrength);
+                
+                // 算法选择事件
+                algorithmCards.forEach(card => {
+                    card.addEventListener('click', function() {
+                        algorithmCards.forEach(c => c.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedAlgorithm = this.dataset.algorithm;
+                    });
+                });
+                
+                // 文件加密相关事件
+                selectFileBtn.addEventListener('click', () => fileInput.click());
+                fileInput.addEventListener('change', handleFileSelect);
+                removeFileBtn.addEventListener('click', removeFile);
+                encryptFileBtn.addEventListener('click', encryptFile);
+                decryptFileBtn.addEventListener('click', decryptFile);
+                toggleFilePassword.addEventListener('click', toggleFilePasswordVisibility);
+                
+                // 拖拽上传事件
+                fileUploadArea.addEventListener('dragover', handleDragOver);
+                fileUploadArea.addEventListener('dragleave', handleDragLeave);
+                fileUploadArea.addEventListener('drop', handleFileDrop);
+                
+                // 历史记录相关事件
+                clearHistoryBtn.addEventListener('click', clearHistory);
+            }
+            
+            // 文本加密功能
+            function encryptText() {
+                const text = inputText.value.trim();
+                const key = encryptionKey.value;
+                
+                if (!text) {
+                    showNotification('请输入需要加密的文本', 'warning');
+                    return;
+                }
+                
+                if (!key) {
+                    showNotification('请输入加密密钥', 'warning');
+                    return;
+                }
+                
+                let encryptedText = '';
+                
+                try {
+                    switch (selectedAlgorithm) {
+                        case 'AES':
+                            encryptedText = CryptoJS.AES.encrypt(text, key).toString();
+                            break;
+                        case 'DES':
+                            encryptedText = CryptoJS.DES.encrypt(text, key).toString();
+                            break;
+                        case 'RSA':
+                            // 注意：真正的RSA加密需要公钥/私钥对，这里仅作演示
+                            encryptedText = btoa(text); // 简化处理
+                            break;
+                        case 'Base64':
+                            encryptedText = btoa(text);
+                            break;
+                        default:
+                            encryptedText = CryptoJS.AES.encrypt(text, key).toString();
+                    }
+                    
+                    outputText.textContent = encryptedText;
+                    
+                    // 添加到历史记录
+                    addToHistory('encrypt', selectedAlgorithm, text.substring(0, 50) + (text.length > 50 ? '...' : ''));
+                    
+                    showNotification('加密成功', 'success');
+                } catch (error) {
+                    showNotification('加密失败: ' + error.message, 'danger');
+                }
+            }
+            
+            // 文本解密功能
+            function decryptText() {
+                const text = inputText.value.trim();
+                const key = encryptionKey.value;
+                
+                if (!text) {
+                    showNotification('请输入需要解密的文本', 'warning');
+                    return;
+                }
+                
+                if (!key) {
+                    showNotification('请输入解密密钥', 'warning');
+                    return;
+                }
+                
+                let decryptedText = '';
+                
+                try {
+                    switch (selectedAlgorithm) {
+                        case 'AES':
+                            decryptedText = CryptoJS.AES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+                            break;
+                        case 'DES':
+                            decryptedText = CryptoJS.DES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+                            break;
+                        case 'RSA':
+                            // 注意：真正的RSA解密需要私钥，这里仅作演示
+                            decryptedText = atob(text); // 简化处理
+                            break;
+                        case 'Base64':
+                            decryptedText = atob(text);
+                            break;
+                        default:
+                            decryptedText = CryptoJS.AES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+                    }
+                    
+                    if (!decryptedText) {
+                        throw new Error('解密失败，可能是密钥错误或加密数据已损坏');
+                    }
+                    
+                    outputText.textContent = decryptedText;
+                    
+                    // 添加到历史记录
+                    addToHistory('decrypt', selectedAlgorithm, decryptedText.substring(0, 50) + (decryptedText.length > 50 ? '...' : ''));
+                    
+                    showNotification('解密成功', 'success');
+                } catch (error) {
+                    showNotification('解密失败: ' + error.message, 'danger');
+                }
+            }
+            
+            // 交换输入输出内容
+            function swapText() {
+                const temp = inputText.value;
+                inputText.value = outputText.textContent === '加密结果将显示在这里...' ? '' : outputText.textContent;
+                outputText.textContent = temp || '加密结果将显示在这里...';
+            }
+            
+            // 清空输入
+            function clearInput() {
+                inputText.value = '';
+            }
+            
+            // 清空结果
+            function clearResult() {
+                outputText.textContent = '加密结果将显示在这里...';
+            }
+            
+            // 加载示例文本
+            function loadExample() {
+                inputText.value = '这是一段需要加密的示例文本。您可以使用不同的加密算法和密钥来保护您的敏感信息。';
+            }
+            
+            // 复制结果
+            function copyResult() {
+                const text = outputText.textContent;
+                if (text === '加密结果将显示在这里...') {
+                    showNotification('没有可复制的内容', 'warning');
+                    return;
+                }
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    showNotification('已复制到剪贴板', 'success');
+                }).catch(err => {
+                    showNotification('复制失败: ' + err.message, 'danger');
+                });
+            }
+            
+            // 下载结果
+            function downloadResult() {
+                const text = outputText.textContent;
+                if (text === '加密结果将显示在这里...') {
+                    showNotification('没有可下载的内容', 'warning');
+                    return;
+                }
+                
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'encrypted_text.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                showNotification('文件已下载', 'success');
+            }
+            
+            // 切换密码可见性
+            function togglePasswordVisibility() {
+                const type = encryptionKey.type === 'password' ? 'text' : 'password';
+                encryptionKey.type = type;
+                togglePassword.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+            }
+            
+            // 更新密码强度指示器
+            function updatePasswordStrength() {
+                const password = encryptionKey.value;
+                let strength = 0;
+                
+                if (password.length >= 8) strength++;
+                if (password.length >= 12) strength++;
+                if (/[a-z]/.test(password) && /[A-Z]/.test(password)) strength++;
+                if (/[0-9]/.test(password)) strength++;
+                if (/[^a-zA-Z0-9]/.test(password)) strength++;
+                
+                passwordStrength.className = 'password-strength';
+                
+                if (strength <= 2) {
+                    passwordStrength.classList.add('strength-weak');
+                } else if (strength <= 4) {
+                    passwordStrength.classList.add('strength-medium');
+                } else {
+                    passwordStrength.classList.add('strength-strong');
+                }
+            }
+            
+            // 文件选择处理
+            function handleFileSelect(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    setFileInfo(file);
+                }
+            }
+            
+            // 设置文件信息
+            function setFileInfo(file) {
+                currentFile = file;
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                fileInfo.style.display = 'block';
+                fileOptionsPanel.style.display = 'block';
+                fileActionButtons.style.display = 'block';
+            }
+            
+            // 移除文件
+            function removeFile() {
+                currentFile = null;
+                fileInput.value = '';
+                fileInfo.style.display = 'none';
+                fileOptionsPanel.style.display = 'none';
+                fileActionButtons.style.display = 'none';
+            }
+            
+            // 拖拽处理
+            function handleDragOver(e) {
+                e.preventDefault();
+                fileUploadArea.classList.add('dragover');
+            }
+            
+            function handleDragLeave(e) {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+            }
+            
+            function handleFileDrop(e) {
+                e.preventDefault();
+                fileUploadArea.classList.remove('dragover');
+                
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    setFileInfo(files[0]);
+                }
+            }
+            
+            // 加密文件
+            function encryptFile() {
+                if (!currentFile) {
+                    showNotification('请先选择文件', 'warning');
+                    return;
+                }
+                
+                const key = fileEncryptionKey.value;
+                if (!key) {
+                    showNotification('请输入加密密钥', 'warning');
+                    return;
+                }
+                
+                // 显示进度条
+                fileProgress.style.display = 'block';
+                updateProgress(0, '准备加密...');
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        updateProgress(25, '读取文件完成...');
+                        
+                        const fileContent = e.target.result;
+                        let encryptedContent;
+                        
+                        // 根据选择的算法加密文件内容
+                        if (fileAlgorithm.value === 'AES') {
+                            encryptedContent = CryptoJS.AES.encrypt(fileContent, key).toString();
+                        } else if (fileAlgorithm.value === 'DES') {
+                            encryptedContent = CryptoJS.DES.encrypt(fileContent, key).toString();
+                        } else {
+                            encryptedContent = btoa(fileContent);
+                        }
+                        
+                        updateProgress(75, '加密完成，准备下载...');
+                        
+                        // 创建加密后的文件并下载
+                        const blob = new Blob([encryptedContent], { type: 'text/plain' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = currentFile.name + '.encrypted';
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        
+                        updateProgress(100, '加密完成！');
+                        
+                        // 添加到历史记录
+                        addToHistory('encryptFile', fileAlgorithm.value, currentFile.name);
+                        
+                        // 如果选择了删除原文件
+                        if (deleteOriginal.checked) {
+                            // 注意：浏览器安全限制，无法直接删除用户选择的文件
+                            // 这里只是模拟，实际应用中需要服务器端支持
+                            showNotification('由于浏览器安全限制，无法删除原文件', 'info');
+                        }
+                        
+                        setTimeout(() => {
+                            fileProgress.style.display = 'none';
+                            showNotification('文件加密成功', 'success');
+                        }, 1000);
+                        
+                    } catch (error) {
+                        fileProgress.style.display = 'none';
+                        showNotification('文件加密失败: ' + error.message, 'danger');
+                    }
+                };
+                
+                reader.onerror = function() {
+                    fileProgress.style.display = 'none';
+                    showNotification('文件读取失败', 'danger');
+                };
+                
+                reader.readAsText(currentFile);
+            }
+            
+            // 解密文件
+            function decryptFile() {
+                if (!currentFile) {
+                    showNotification('请先选择文件', 'warning');
+                    return;
+                }
+                
+                const key = fileEncryptionKey.value;
+                if (!key) {
+                    showNotification('请输入解密密钥', 'warning');
+                    return;
+                }
+                
+                // 显示进度条
+                fileProgress.style.display = 'block';
+                updateProgress(0, '准备解密...');
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        updateProgress(25, '读取文件完成...');
+                        
+                        const fileContent = e.target.result;
+                        let decryptedContent;
+                        
+                        // 根据选择的算法解密文件内容
+                        if (fileAlgorithm.value === 'AES') {
+                            decryptedContent = CryptoJS.AES.decrypt(fileContent, key).toString(CryptoJS.enc.Utf8);
+                        } else if (fileAlgorithm.value === 'DES') {
+                            decryptedContent = CryptoJS.DES.decrypt(fileContent, key).toString(CryptoJS.enc.Utf8);
+                        } else {
+                            decryptedContent = atob(fileContent);
+                        }
+                        
+                        if (!decryptedContent) {
+                            throw new Error('解密失败，可能是密钥错误或文件已损坏');
+                        }
+                        
+                        updateProgress(75, '解密完成，准备下载...');
+                        
+                        // 创建解密后的文件并下载
+                        const blob = new Blob([decryptedContent], { type: 'text/plain' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        
+                        // 移除.encrypted后缀
+                        let originalName = currentFile.name;
+                        if (originalName.endsWith('.encrypted')) {
+                            originalName = originalName.substring(0, originalName.length - 10);
+                        } else {
+                            originalName += '.decrypted';
+                        }
+                        
+                        a.download = originalName;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                        
+                        updateProgress(100, '解密完成！');
+                        
+                        // 添加到历史记录
+                        addToHistory('decryptFile', fileAlgorithm.value, currentFile.name);
+                        
+                        setTimeout(() => {
+                            fileProgress.style.display = 'none';
+                            showNotification('文件解密成功', 'success');
+                        }, 1000);
+                        
+                    } catch (error) {
+                        fileProgress.style.display = 'none';
+                        showNotification('文件解密失败: ' + error.message, 'danger');
+                    }
+                };
+                
+                reader.onerror = function() {
+                    fileProgress.style.display = 'none';
+                    showNotification('文件读取失败', 'danger');
+                };
+                
+                reader.readAsText(currentFile);
+            }
+            
+            // 切换文件密码可见性
+            function toggleFilePasswordVisibility() {
+                const type = fileEncryptionKey.type === 'password' ? 'text' : 'password';
+                fileEncryptionKey.type = type;
+                toggleFilePassword.innerHTML = type === 'password' ? '<i class="bi bi-eye"></i>' : '<i class="bi bi-eye-slash"></i>';
+            }
+            
+            // 更新进度条
+            function updateProgress(percent, text) {
+                progressBar.style.width = percent + '%';
+                progressText.textContent = text;
+            }
+            
+            // 添加到历史记录
+            function addToHistory(type, algorithm, content) {
+                const historyItem = {
+                    id: Date.now(),
+                    type: type,
+                    algorithm: algorithm,
+                    content: content,
+                    timestamp: new Date().toISOString()
+                };
+                
+                encryptionHistory.unshift(historyItem);
+                
+                // 限制历史记录数量
+                if (encryptionHistory.length > 20) {
+                    encryptionHistory = encryptionHistory.slice(0, 20);
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('encryptionHistory', JSON.stringify(encryptionHistory));
+                
+                // 重新加载历史记录
+                loadHistory();
+            }
+            
+            // 加载历史记录
+            function loadHistory() {
+                if (encryptionHistory.length === 0) {
+                    historyList.innerHTML = '<p class="text-muted text-center py-4">暂无历史记录</p>';
+                    return;
+                }
+                
+                let historyHTML = '';
+                
+                encryptionHistory.forEach(item => {
+                    const date = new Date(item.timestamp);
+                    const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                    
+                    const typeText = item.type === 'encrypt' ? '加密' : 
+                                   item.type === 'decrypt' ? '解密' : 
+                                   item.type === 'encryptFile' ? '文件加密' : '文件解密';
+                    
+                    const typeIcon = item.type === 'encrypt' || item.type === 'encryptFile' ? 
+                                     'bi-lock-fill' : 'bi-unlock-fill';
+                    
+                    historyHTML += `
+                        <div class="history-item" data-id="${item.id}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="mb-1">
+                                        <i class="bi ${typeIcon} me-2"></i>${typeText}
+                                        <span class="badge bg-secondary ms-2">${item.algorithm}</span>
+                                    </h6>
+                                    <p class="mb-1">${item.content}</p>
+                                    <div class="history-time">${formattedDate}</div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-danger delete-history-btn" data-id="${item.id}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                historyList.innerHTML = historyHTML;
+                
+                // 绑定删除历史记录按钮事件
+                document.querySelectorAll('.delete-history-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        deleteHistoryItem(this.dataset.id);
+                    });
+                });
+                
+                // 绑定历史记录项点击事件
+                document.querySelectorAll('.history-item').forEach(item => {
+                    item.addEventListener('click', function() {
+                        const id = this.dataset.id;
+                        const historyItem = encryptionHistory.find(item => item.id == id);
+                        if (historyItem) {
+                            // 恢复历史记录到输入框
+                            inputText.value = historyItem.content;
+                            
+                            // 切换到文本加密标签页
+                            const textTab = document.getElementById('text-tab');
+                            const tab = new bootstrap.Tab(textTab);
+                            tab.show();
+                        }
+                    });
+                });
+            }
+            
+            // 删除历史记录项
+            function deleteHistoryItem(id) {
+                encryptionHistory = encryptionHistory.filter(item => item.id != id);
+                localStorage.setItem('encryptionHistory', JSON.stringify(encryptionHistory));
+                loadHistory();
+                showNotification('历史记录已删除', 'success');
+            }
+            
+            // 清空历史记录
+            function clearHistory() {
+                if (confirm('确定要清空所有历史记录吗？此操作不可恢复。')) {
+                    encryptionHistory = [];
+                    localStorage.setItem('encryptionHistory', JSON.stringify(encryptionHistory));
+                    loadHistory();
+                    showNotification('历史记录已清空', 'success');
+                }
+            }
+            
+            // 格式化文件大小
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // 显示通知
+            function showNotification(message, type) {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+                notification.style.top = '20px';
+                notification.style.right = '20px';
+                notification.style.zIndex = '9999';
+                notification.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                `;
+                
+                // 添加到页面
+                document.body.appendChild(notification);
+                
+                // 3秒后自动移除
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

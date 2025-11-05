@@ -1,0 +1,61 @@
+<!-- 导航栏模板 -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary" th:fragment="navbar">
+    <div class="container">
+        <a class="navbar-brand" href="/">
+            <i class="bi bi-tools me-2"></i>通用工具平台
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="/">首页</a>
+                </li>
+                <li class="nav-item dropdown" th:classappend="${currentCategory == 'IMAGE_PROCESSING' ? 'active' : ''}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        图片处理
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/tools/watermark" th:classappend="${currentTool == 'watermark' ? 'active' : ''}">图片水印</a></li>
+                        <li><a class="dropdown-item" href="/tools/image-compression">图片压缩</a></li>
+                        <li><a class="dropdown-item" href="/tools/image-crop">图片裁剪</a></li>
+                        <li><a class="dropdown-item" href="/tools/image-format-converter" th:classappend="${currentTool == 'image-format-converter' ? 'active' : ''}">图片格式转换</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" th:classappend="${currentCategory == 'FILE_PROCESSING' ? 'active' : ''}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        文件处理
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/tools/pdf-merge">PDF合并</a></li>
+                        <li><a class="dropdown-item" href="/tools/file-compression" th:classappend="${currentTool == 'file-compression' ? 'active' : ''}">文件压缩</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" th:classappend="${currentCategory == 'TEXT_PROCESSING' ? 'active' : ''}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        文本处理
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/tools/text-encryption" th:classappend="${currentTool == 'text-encryption' ? 'active' : ''}">文本加密</a></li>
+                        <li><a class="dropdown-item" href="/tools/text-format" th:classappend="${currentTool == 'text-format' ? 'active' : ''}">文本格式化</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item dropdown" th:classappend="${currentCategory == 'DEVELOPMENT' ? 'active' : ''}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        开发工具
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="/tools/json-format" th:classappend="${currentTool == 'json-format' ? 'active' : ''}">JSON格式化</a></li>
+                        <li><a class="dropdown-item" href="/tools/base64" th:classappend="${currentTool == 'base64' ? 'active' : ''}">Base64编解码</a></li>
+                        <li><a class="dropdown-item" href="/tools/url-codec" th:classappend="${currentTool == 'url-codec' ? 'active' : ''}">URL编解码</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <form class="d-flex" action="/tools/search" method="get">
+                <input class="form-control me-2" type="search" name="q" placeholder="搜索工具">
+                <button class="btn btn-outline-light" type="submit">搜索</button>
+            </form>
+        </div>
+    </div>
+</nav>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">关于我们</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- 页面标题 -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 mb-3">关于通用工具平台</h1>
+                    <p class="lead text-muted">致力于为用户提供高效、便捷的在线工具服务</p>
+                </div>
+
+                <!-- 平台介绍 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-info-circle text-primary me-2"></i>平台简介
+                        </h3>
+                        <p class="card-text">
+                            通用工具平台是一个集成了多种实用工具的在线服务平台。我们专注于为用户提供简单易用、功能强大的工具，
+                            帮助用户在日常工作和学习中提高效率。无论是图片处理、文件转换、文本处理还是开发工具，
+                            我们都致力于提供最优质的用户体验。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 核心功能 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-gear text-success me-2"></i>核心功能
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-image text-primary me-2"></i>图片处理</h5>
+                                <ul class="list-unstyled ms-4">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>图片水印添加</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>图片格式转换</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>图片压缩优化</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>图片裁剪编辑</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-file-text text-warning me-2"></i>文本处理</h5>
+                                <ul class="list-unstyled ms-4">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>文本格式化</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>文本加密解密</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>JSON格式化</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>Base64编解码</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-folder text-info me-2"></i>文件处理</h5>
+                                <ul class="list-unstyled ms-4">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>PDF文件合并</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>文件压缩解压</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>文件格式转换</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5><i class="bi bi-code-slash text-danger me-2"></i>开发工具</h5>
+                                <ul class="list-unstyled ms-4">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>URL编解码</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>代码格式化</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>API测试工具</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 技术特色 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-lightning text-warning me-2"></i>技术特色
+                        </h3>
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-primary bg-gradient text-white rounded-circle p-3 d-inline-block mb-3">
+                                    <i class="bi bi-shield-check fs-4"></i>
+                                </div>
+                                <h5>安全可靠</h5>
+                                <p class="text-muted">所有处理均在本地完成，保护用户隐私和数据安全</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-success bg-gradient text-white rounded-circle p-3 d-inline-block mb-3">
+                                    <i class="bi bi-speedometer2 fs-4"></i>
+                                </div>
+                                <h5>高效快速</h5>
+                                <p class="text-muted">优化的算法和架构，提供快速的处理速度</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-info bg-gradient text-white rounded-circle p-3 d-inline-block mb-3">
+                                    <i class="bi bi-phone fs-4"></i>
+                                </div>
+                                <h5>响应式设计</h5>
+                                <p class="text-muted">完美适配各种设备，随时随地使用</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 发展历程 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-clock-history text-info me-2"></i>发展历程
+                        </h3>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-primary"></div>
+                                <div class="timeline-content">
+                                    <h6 class="timeline-title">2023年1月</h6>
+                                    <p class="timeline-text">项目启动，开始开发核心功能模块</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-success"></div>
+                                <div class="timeline-content">
+                                    <h6 class="timeline-title">2023年6月</h6>
+                                    <p class="timeline-text">发布第一版，包含基础的图片和文本处理工具</p>
+                                </div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-warning"></div>
+                                <div class="timeline-content">
+                                    <h6 class="timeline-title">2023年12月</h6>
+                                    <p class="timeline-text">功能大幅扩展，新增开发工具和文件处理模块</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 联系我们 -->
+                <div class="card">
+                    <div class="card-body text-center">
+                        <h3 class="card-title">
+                            <i class="bi bi-envelope text-primary me-2"></i>联系我们
+                        </h3>
+                        <p class="card-text mb-4">
+                            如果您有任何问题、建议或合作意向，欢迎随时联系我们。
+                        </p>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <a href="/contact" class="btn btn-outline-primary">
+                                    <i class="bi bi-envelope me-2"></i>联系方式
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="mailto:support@toolplatform.com" class="btn btn-outline-success">
+                                    <i class="bi bi-envelope-at me-2"></i>发送邮件
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="/privacy" class="btn btn-outline-info">
+                                    <i class="bi bi-shield-check me-2"></i>隐私政策
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-light">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-light">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-light">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-light">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+        
+        .timeline-item {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -2rem;
+            top: 0.25rem;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            border: 2px solid #fff;
+        }
+        
+        .timeline-content {
+            padding-left: 1rem;
+        }
+        
+        .timeline-title {
+            font-weight: bold;
+            color: #495057;
+        }
+        
+        .timeline-text {
+            color: #6c757d;
+            margin-bottom: 0;
+        }
+    </style>
+</body>
+</html>

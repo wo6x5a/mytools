@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>隐私政策 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item active" aria-current="page">隐私政策</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- 页面标题 -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 mb-3">隐私政策</h1>
+                    <p class="lead text-muted">我们重视并保护您的隐私权</p>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        最后更新时间：2023年12月1日
+                    </div>
+                </div>
+
+                <!-- 目录 -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-list me-2"></i>目录
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0">
+                            <li><a href="#section1">信息收集</a></li>
+                            <li><a href="#section2">信息使用</a></li>
+                            <li><a href="#section3">信息保护</a></li>
+                            <li><a href="#section4">Cookie使用</a></li>
+                            <li><a href="#section5">第三方服务</a></li>
+                            <li><a href="#section6">数据保留</a></li>
+                            <li><a href="#section7">用户权利</a></li>
+                            <li><a href="#section8">政策更新</a></li>
+                            <li><a href="#section9">联系我们</a></li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 概述 -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-shield-check text-success me-2"></i>概述
+                        </h3>
+                        <p class="card-text">
+                            通用工具平台（以下简称"我们"）致力于保护用户的隐私和个人信息安全。
+                            本隐私政策详细说明了我们如何收集、使用、存储和保护您的个人信息。
+                            使用我们的服务即表示您同意本隐私政策的条款。
+                        </p>
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>核心承诺：</strong>我们不会出售、租赁或以其他方式向第三方披露您的个人信息，
+                            除非获得您的明确同意或法律要求。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息收集 -->
+                <div class="card mb-4" id="section1">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-collection text-primary me-2"></i>1. 信息收集
+                        </h3>
+                        
+                        <h5>1.1 自动收集的信息</h5>
+                        <ul>
+                            <li><strong>访问日志：</strong>IP地址、浏览器类型、访问时间、页面访问记录</li>
+                            <li><strong>设备信息：</strong>操作系统、屏幕分辨率、语言设置</li>
+                            <li><strong>使用统计：</strong>工具使用频率、功能偏好（匿名化处理）</li>
+                        </ul>
+
+                        <h5>1.2 主动提供的信息</h5>
+                        <ul>
+                            <li><strong>联系信息：</strong>通过联系表单提供的姓名、邮箱地址</li>
+                            <li><strong>反馈内容：</strong>用户反馈、建议和问题报告</li>
+                            <li><strong>文件数据：</strong>用于工具处理的文件（仅在本地处理，不上传服务器）</li>
+                        </ul>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>重要说明：</strong>所有文件处理都在您的浏览器本地完成，
+                            文件内容不会上传到我们的服务器。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息使用 -->
+                <div class="card mb-4" id="section2">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-gear text-success me-2"></i>2. 信息使用
+                        </h3>
+                        
+                        <p>我们收集的信息仅用于以下目的：</p>
+                        <ul>
+                            <li><strong>服务提供：</strong>确保工具正常运行和功能实现</li>
+                            <li><strong>用户支持：</strong>回应用户咨询和技术支持请求</li>
+                            <li><strong>服务改进：</strong>分析使用模式以改进用户体验</li>
+                            <li><strong>安全维护：</strong>检测和防止恶意活动</li>
+                            <li><strong>法律合规：</strong>遵守适用的法律法规要求</li>
+                        </ul>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <h6 class="text-success">
+                                        <i class="bi bi-check-circle me-2"></i>我们会做的
+                                    </h6>
+                                    <ul class="small mb-0">
+                                        <li>保护您的隐私</li>
+                                        <li>安全存储数据</li>
+                                        <li>及时回应咨询</li>
+                                        <li>持续改进服务</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="border rounded p-3 h-100">
+                                    <h6 class="text-danger">
+                                        <i class="bi bi-x-circle me-2"></i>我们不会做的
+                                    </h6>
+                                    <ul class="small mb-0">
+                                        <li>出售个人信息</li>
+                                        <li>发送垃圾邮件</li>
+                                        <li>未经同意分享数据</li>
+                                        <li>存储处理文件</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 信息保护 -->
+                <div class="card mb-4" id="section3">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-shield-lock text-warning me-2"></i>3. 信息保护
+                        </h3>
+                        
+                        <p>我们采用多层安全措施保护您的信息：</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-primary bg-gradient text-white rounded-circle p-3 d-inline-block mb-2">
+                                    <i class="bi bi-lock fs-4"></i>
+                                </div>
+                                <h6>数据加密</h6>
+                                <p class="small text-muted">传输和存储过程中的数据加密</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-success bg-gradient text-white rounded-circle p-3 d-inline-block mb-2">
+                                    <i class="bi bi-server fs-4"></i>
+                                </div>
+                                <h6>安全服务器</h6>
+                                <p class="small text-muted">使用安全的服务器和网络环境</p>
+                            </div>
+                            <div class="col-md-4 text-center mb-3">
+                                <div class="bg-info bg-gradient text-white rounded-circle p-3 d-inline-block mb-2">
+                                    <i class="bi bi-eye-slash fs-4"></i>
+                                </div>
+                                <h6>访问控制</h6>
+                                <p class="small text-muted">严格限制数据访问权限</p>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            尽管我们采取了合理的安全措施，但请注意互联网传输无法保证100%安全。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cookie使用 -->
+                <div class="card mb-4" id="section4">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-cookie text-info me-2"></i>4. Cookie使用
+                        </h3>
+                        
+                        <p>我们使用Cookie来改善用户体验：</p>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Cookie类型</th>
+                                        <th>用途</th>
+                                        <th>保留时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span class="badge bg-primary">必要Cookie</span></td>
+                                        <td>网站基本功能运行</td>
+                                        <td>会话期间</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-success">功能Cookie</span></td>
+                                        <td>记住用户偏好设置</td>
+                                        <td>30天</td>
+                                    </tr>
+                                    <tr>
+                                        <td><span class="badge bg-info">分析Cookie</span></td>
+                                        <td>网站使用情况分析</td>
+                                        <td>90天</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="small text-muted">
+                            您可以通过浏览器设置管理Cookie偏好，但禁用某些Cookie可能影响网站功能。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 第三方服务 -->
+                <div class="card mb-4" id="section5">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-link text-secondary me-2"></i>5. 第三方服务
+                        </h3>
+                        
+                        <p>我们可能使用以下第三方服务：</p>
+                        <ul>
+                            <li><strong>CDN服务：</strong>用于加速内容分发（如Bootstrap、jQuery等）</li>
+                            <li><strong>分析服务：</strong>用于网站访问统计（匿名化数据）</li>
+                            <li><strong>云服务：</strong>用于网站托管和基础设施</li>
+                        </ul>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            这些第三方服务有自己的隐私政策，我们建议您查阅相关政策。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据保留 -->
+                <div class="card mb-4" id="section6">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-archive text-primary me-2"></i>6. 数据保留
+                        </h3>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>保留期限</h6>
+                                <ul>
+                                    <li>访问日志：30天</li>
+                                    <li>联系信息：2年</li>
+                                    <li>反馈内容：3年</li>
+                                    <li>统计数据：永久（匿名化）</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>删除条件</h6>
+                                <ul>
+                                    <li>用户主动请求删除</li>
+                                    <li>达到保留期限</li>
+                                    <li>法律要求删除</li>
+                                    <li>服务终止</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 用户权利 -->
+                <div class="card mb-4" id="section7">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-person-check text-success me-2"></i>7. 用户权利
+                        </h3>
+                        
+                        <p>您对个人信息享有以下权利：</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-eye text-primary fs-3 mb-2"></i>
+                                        <h6>访问权</h6>
+                                        <p class="small text-muted">查看我们收集的您的个人信息</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-pencil text-warning fs-3 mb-2"></i>
+                                        <h6>更正权</h6>
+                                        <p class="small text-muted">更正不准确的个人信息</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-trash text-danger fs-3 mb-2"></i>
+                                        <h6>删除权</h6>
+                                        <p class="small text-muted">要求删除您的个人信息</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-download text-info fs-3 mb-2"></i>
+                                        <h6>携带权</h6>
+                                        <p class="small text-muted">获取您的个人信息副本</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle me-2"></i>
+                            如需行使上述权利，请通过 <a href="/contact">联系我们</a> 页面提交请求。
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 政策更新 -->
+                <div class="card mb-4" id="section8">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-arrow-clockwise text-info me-2"></i>8. 政策更新
+                        </h3>
+                        
+                        <p>我们可能会不时更新本隐私政策：</p>
+                        <ul>
+                            <li>重大变更将通过网站公告通知用户</li>
+                            <li>更新后的政策将在网站上发布</li>
+                            <li>继续使用服务即表示接受更新后的政策</li>
+                            <li>建议定期查看本政策的最新版本</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 联系我们 -->
+                <div class="card" id="section9">
+                    <div class="card-body">
+                        <h3 class="card-title">
+                            <i class="bi bi-envelope text-primary me-2"></i>9. 联系我们
+                        </h3>
+                        
+                        <p>如果您对本隐私政策有任何疑问或建议，请通过以下方式联系我们：</p>
+                        
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <i class="bi bi-envelope-at text-primary fs-3 mb-2"></i>
+                                <h6>邮箱</h6>
+                                <p class="small">support@toolplatform.com</p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <i class="bi bi-chat-dots text-success fs-3 mb-2"></i>
+                                <h6>在线咨询</h6>
+                                <p class="small"><a href="/contact">联系表单</a></p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <i class="bi bi-clock text-info fs-3 mb-2"></i>
+                                <h6>响应时间</h6>
+                                <p class="small">24小时内回复</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-light">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-light">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-light">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-light">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // 平滑滚动到锚点
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

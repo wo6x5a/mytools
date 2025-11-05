@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64编解码 - 通用工具平台</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+    <style>
+        .tool-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .input-section, .output-section {
+            min-height: 300px;
+        }
+        
+        .result-textarea {
+            min-height: 250px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .action-buttons {
+            padding: 1rem 0;
+        }
+        
+        .stats-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+        }
+        
+        .textarea-container {
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div th:replace="~{fragments/navbar :: navbar}" th:with="currentCategory='DEVELOPMENT', currentTool='base64'"></div>
+
+    <!-- 面包屑导航 -->
+    <div class="container mt-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">首页</a></li>
+                <li class="breadcrumb-item"><a href="/tools/category/DEVELOPMENT">开发工具</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Base64编解码</li>
+            </ol>
+        </nav>
+    </div>
+
+    <!-- 主要内容 -->
+    <div class="container mt-4 tool-container">
+        <div class="row">
+            <div class="col-lg-12">
+                <!-- 工具标题 -->
+                <div class="d-flex align-items-center mb-4">
+                    <div class="icon-box bg-primary bg-gradient text-white rounded-circle p-3 me-3">
+                        <i class="bi bi-file-earmark-code fs-4"></i>
+                    </div>
+                    <div>
+                        <h1 class="h3 mb-1">Base64编解码</h1>
+                        <p class="text-muted mb-0">在线Base64编码和解码工具，支持文本的Base64转换</p>
+                    </div>
+                </div>
+
+                <!-- 工具选项卡 -->
+                <ul class="nav nav-tabs mb-4" id="base64Tabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="encode-tab" data-bs-toggle="tab" data-bs-target="#encode" type="button" role="tab">
+                            <i class="bi bi-arrow-up-circle me-2"></i>编码
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="decode-tab" data-bs-toggle="tab" data-bs-target="#decode" type="button" role="tab">
+                            <i class="bi bi-arrow-down-circle me-2"></i>解码
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- 选项卡内容 -->
+                <div class="tab-content" id="base64TabContent">
+                    <!-- 编码选项卡 -->
+                    <div class="tab-pane fade show active" id="encode" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card input-section">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="bi bi-input-cursor me-2"></i>输入文本</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="textarea-container">
+                                            <textarea id="encodeInput" class="form-control result-textarea" 
+                                                    placeholder="请输入要编码的文本..."></textarea>
+                                        </div>
+                                        <div class="action-buttons text-center">
+                                            <button id="encodeBtn" class="btn btn-primary btn-lg">
+                                                <i class="bi bi-arrow-right me-2"></i>编码
+                                            </button>
+                                            <button id="clearEncodeBtn" class="btn btn-outline-secondary ms-2">
+                                                <i class="bi bi-trash me-2"></i>清空
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card output-section">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0"><i class="bi bi-output me-2"></i>编码结果</h5>
+                                        <button id="copyEncodeResult" class="btn btn-sm btn-outline-primary" disabled>
+                                            <i class="bi bi-clipboard me-1"></i>复制
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="textarea-container">
+                                            <textarea id="encodeOutput" class="form-control result-textarea" 
+                                                    readonly placeholder="编码结果将显示在这里..."></textarea>
+                                        </div>
+                                        <div class="stats-info">
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <small class="text-muted">原始长度</small>
+                                                    <div id="encodeOriginalLength" class="fw-bold">0</div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <small class="text-muted">编码长度</small>
+                                                    <div id="encodeResultLength" class="fw-bold">0</div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <small class="text-muted">增长率</small>
+                                                    <div id="encodeGrowthRate" class="fw-bold">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 解码选项卡 -->
+                    <div class="tab-pane fade" id="decode" role="tabpanel">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card input-section">
+                                    <div class="card-header">
+                                        <h5 class="mb-0"><i class="bi bi-input-cursor me-2"></i>Base64编码</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="textarea-container">
+                                            <textarea id="decodeInput" class="form-control result-textarea" 
+                                                    placeholder="请输入要解码的Base64编码..."></textarea>
+                                        </div>
+                                        <div class="action-buttons text-center">
+                                            <button id="decodeBtn" class="btn btn-success btn-lg">
+                                                <i class="bi bi-arrow-right me-2"></i>解码
+                                            </button>
+                                            <button id="clearDecodeBtn" class="btn btn-outline-secondary ms-2">
+                                                <i class="bi bi-trash me-2"></i>清空
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card output-section">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0"><i class="bi bi-output me-2"></i>解码结果</h5>
+                                        <button id="copyDecodeResult" class="btn btn-sm btn-outline-primary" disabled>
+                                            <i class="bi bi-clipboard me-1"></i>复制
+                                        </button>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="textarea-container">
+                                            <textarea id="decodeOutput" class="form-control result-textarea" 
+                                                    readonly placeholder="解码结果将显示在这里..."></textarea>
+                                        </div>
+                                        <div class="stats-info">
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <small class="text-muted">编码长度</small>
+                                                    <div id="decodeOriginalLength" class="fw-bold">0</div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <small class="text-muted">解码长度</small>
+                                                    <div id="decodeResultLength" class="fw-bold">0</div>
+                                                </div>
+                                                <div class="col-4">
+                                                    <small class="text-muted">压缩率</small>
+                                                    <div id="decodeCompressionRate" class="fw-bold">0%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 使用说明 -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>使用说明</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Base64编码</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>将文本转换为Base64编码</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>支持中文和特殊字符</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>实时显示编码统计信息</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Base64解码</h6>
+                                <ul class="list-unstyled">
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>将Base64编码还原为原始文本</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>自动验证Base64格式</li>
+                                    <li><i class="bi bi-check-circle text-success me-2"></i>支持一键复制结果</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <h5>工具分类</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="/tools/category/IMAGE_PROCESSING" class="text-light">图片处理</a></li>
+                        <li><a href="/tools/category/FILE_PROCESSING" class="text-light">文件处理</a></li>
+                        <li><a href="/tools/category/TEXT_PROCESSING" class="text-light">文本处理</a></li>
+                        <li><a href="/tools/category/DEVELOPMENT" class="text-light">开发工具</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>关于我们</h5>
+                    <p class="small">通用工具平台提供各种实用工具，帮助您提高工作效率。</p>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <h5>联系方式</h5>
+                    <p class="small">
+                        <i class="bi bi-envelope me-2"></i>support@toolplatform.com<br>
+                        <i class="bi bi-github me-2"></i>GitHub: toolplatform
+                    </p>
+                </div>
+            </div>
+            <hr>
+            <p class="mb-0 text-muted small">&copy; 2023 通用工具平台. 保留所有权利.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Base64编解码功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 编码功能
+            document.getElementById('encodeBtn').addEventListener('click', function() {
+                const input = document.getElementById('encodeInput').value;
+                if (!input.trim()) {
+                    alert('请输入要编码的文本');
+                    return;
+                }
+
+                fetch('/tools/base64/encode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ input: input })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('encodeOutput').value = data.result;
+                        document.getElementById('copyEncodeResult').disabled = false;
+                        
+                        // 更新统计信息
+                        const originalLength = input.length;
+                        const resultLength = data.result.length;
+                        const growthRate = originalLength > 0 ? ((resultLength - originalLength) / originalLength * 100).toFixed(1) : 0;
+                        
+                        document.getElementById('encodeOriginalLength').textContent = originalLength;
+                        document.getElementById('encodeResultLength').textContent = resultLength;
+                        document.getElementById('encodeGrowthRate').textContent = growthRate + '%';
+                    } else {
+                        alert('编码失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('编码失败，请重试');
+                });
+            });
+
+            // 解码功能
+            document.getElementById('decodeBtn').addEventListener('click', function() {
+                const input = document.getElementById('decodeInput').value;
+                if (!input.trim()) {
+                    alert('请输入要解码的Base64编码');
+                    return;
+                }
+
+                fetch('/tools/base64/decode', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ input: input })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('decodeOutput').value = data.result;
+                        document.getElementById('copyDecodeResult').disabled = false;
+                        
+                        // 更新统计信息
+                        const originalLength = input.length;
+                        const resultLength = data.result.length;
+                        const compressionRate = originalLength > 0 ? ((originalLength - resultLength) / originalLength * 100).toFixed(1) : 0;
+                        
+                        document.getElementById('decodeOriginalLength').textContent = originalLength;
+                        document.getElementById('decodeResultLength').textContent = resultLength;
+                        document.getElementById('decodeCompressionRate').textContent = compressionRate + '%';
+                    } else {
+                        alert('解码失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('解码失败，请重试');
+                });
+            });
+
+            // 清空功能
+            document.getElementById('clearEncodeBtn').addEventListener('click', function() {
+                document.getElementById('encodeInput').value = '';
+                document.getElementById('encodeOutput').value = '';
+                document.getElementById('copyEncodeResult').disabled = true;
+                document.getElementById('encodeOriginalLength').textContent = '0';
+                document.getElementById('encodeResultLength').textContent = '0';
+                document.getElementById('encodeGrowthRate').textContent = '0%';
+            });
+
+            document.getElementById('clearDecodeBtn').addEventListener('click', function() {
+                document.getElementById('decodeInput').value = '';
+                document.getElementById('decodeOutput').value = '';
+                document.getElementById('copyDecodeResult').disabled = true;
+                document.getElementById('decodeOriginalLength').textContent = '0';
+                document.getElementById('decodeResultLength').textContent = '0';
+                document.getElementById('decodeCompressionRate').textContent = '0%';
+            });
+
+            // 复制功能
+            document.getElementById('copyEncodeResult').addEventListener('click', function() {
+                const output = document.getElementById('encodeOutput');
+                output.select();
+                document.execCommand('copy');
+                
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check me-1"></i>已复制';
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-primary');
+                }, 2000);
+            });
+
+            document.getElementById('copyDecodeResult').addEventListener('click', function() {
+                const output = document.getElementById('decodeOutput');
+                output.select();
+                document.execCommand('copy');
+                
+                const btn = this;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="bi bi-check me-1"></i>已复制';
+                btn.classList.remove('btn-outline-primary');
+                btn.classList.add('btn-success');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('btn-success');
+                    btn.classList.add('btn-outline-primary');
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
